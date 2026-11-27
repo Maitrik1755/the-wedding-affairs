@@ -84,50 +84,53 @@ export function VideoTestimonials() {
             return (
               <article key={item.id} className="video-card reveal">
                 <div className="video-frame">
-                  {item.youtubeId && isPlaying ? (
-                    <iframe
-                      src={`https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0`}
-                      title={`${item.heading} wedding film`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  ) : item.videoSrc && isPlaying ? (
+                  {item.youtubeId ? (
+                    isPlaying ? (
+                      <iframe
+                        src={`https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0`}
+                        title={`${item.heading} wedding film`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        className="video-thumb-btn"
+                        aria-label={`Play ${item.heading}`}
+                        onClick={() =>
+                          setActiveVideoIds((prev) => ({ ...prev, [item.id]: true }))
+                        }
+                      >
+                        <img
+                          src={item.thumbnailImage}
+                          alt={item.thumbnailAlt}
+                          loading="lazy"
+                        />
+                        <span className="video-play-pill" aria-hidden="true">
+                          <Play size={22} fill="currentColor" />
+                        </span>
+                      </button>
+                    )
+                  ) : item.videoSrc ? (
                     <video
+                      key={item.videoSrc}
                       src={item.videoSrc}
                       poster={item.thumbnailImage}
                       controls
-                      autoPlay
-                      muted
                       playsInline
                       preload="metadata"
-                      webkit-playsinline="true"
                     />
                   ) : (
                     <button
                       type="button"
                       className="video-thumb-btn"
-                      aria-label={
-                        item.youtubeId || item.videoSrc
-                          ? `Play ${item.heading}`
-                          : `${item.heading} video preview`
-                      }
-                      onClick={() => {
-                        if (item.youtubeId || item.videoSrc) {
-                          setActiveVideoIds((prev) => ({
-                            ...prev,
-                            [item.id]: true,
-                          }));
-                        }
-                      }}
+                      aria-label={`${item.heading} video preview`}
                     >
                       <img
                         src={item.thumbnailImage}
                         alt={item.thumbnailAlt}
                         loading="lazy"
                       />
-                      <span className="video-play-pill" aria-hidden="true">
-                        <Play size={22} fill="currentColor" />
-                      </span>
                     </button>
                   )}
                 </div>
