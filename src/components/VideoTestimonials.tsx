@@ -97,7 +97,10 @@ export function VideoTestimonials() {
                       poster={item.thumbnailImage}
                       controls
                       autoPlay
+                      muted
                       playsInline
+                      preload="metadata"
+                      webkit-playsinline="true"
                     />
                   ) : (
                     <button

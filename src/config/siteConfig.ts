@@ -401,7 +401,7 @@ export const siteConfig = {
         couple: '',
         caption:
           'A cinematic journey through the heartfelt rituals, joyful celebrations and unforgettable moments of a wedding day.',
-        videoSrc: '/images/New/wedding vdo/Sanket -- Stephanie.mp4',
+        videoSrc: '/images/New/wedding-video.mp4',
         thumbnailImage: '/images/New/wedding/IMG_7354.JPG.jpeg',
         thumbnailAlt: 'Wedding celebration video preview',
       },
@@ -411,7 +411,7 @@ export const siteConfig = {
         couple: '',
         caption:
           'A warm, story-led pre-wedding film that captures natural smiles, shared glances and the beginning of a beautiful journey.',
-        videoSrc: '/images/New/pre-wedding vdo/shikha & pakshal pre-wedding.mp4',
+        videoSrc: '/images/New/pre-wedding-video.mp4',
         thumbnailImage: '/images/New/pre-wedding/00001.jpeg',
         thumbnailAlt: 'Pre-wedding video preview',
       },
