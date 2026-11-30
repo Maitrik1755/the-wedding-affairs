@@ -1656,3 +1656,25 @@ a.contact-value:hover {
     aspect-ratio: 3 / 4;
   }
 }
+
+.video-mobile-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: 72px;
+  height: 72px;
+  border: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(72, 44, 55, 0.88);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(32, 18, 24, 0.28);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.video-mobile-play svg {
+  margin-left: 3px;
+}

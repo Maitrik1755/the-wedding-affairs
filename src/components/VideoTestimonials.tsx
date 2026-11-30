@@ -112,14 +112,38 @@ export function VideoTestimonials() {
                       </button>
                     )
                   ) : item.videoSrc ? (
-                    <video
-                      key={item.videoSrc}
-                      src={item.videoSrc}
-                      poster={item.thumbnailImage}
-                      controls
-                      playsInline
-                      preload="metadata"
-                    />
+                    <>
+                      <video
+                        key={item.videoSrc}
+                        src={item.videoSrc}
+                        poster={item.thumbnailImage}
+                        controls
+                        playsInline
+                        preload="auto"
+                        onPlay={() =>
+                          setActiveVideoIds((prev) => ({ ...prev, [item.id]: true }))
+                        }
+                        onPause={() =>
+                          setActiveVideoIds((prev) => ({ ...prev, [item.id]: false }))
+                        }
+                      />
+                      {!isPlaying && (
+                        <button
+                          type="button"
+                          className="video-mobile-play"
+                          aria-label={`Play ${item.heading}`}
+                          onClick={(event) => {
+                            const video = event.currentTarget.parentElement?.querySelector<HTMLVideoElement>('video');
+                            if (video) {
+                              void video.play();
+                              setActiveVideoIds((prev) => ({ ...prev, [item.id]: true }));
+                            }
+                          }}
+                        >
+                          <Play size={30} fill="currentColor" />
+                        </button>
+                      )}
+                    </>
                   ) : (
                     <button
                       type="button"
