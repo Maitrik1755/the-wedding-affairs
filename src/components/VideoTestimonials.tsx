@@ -2,6 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 
+/**
+ * Accepts either a bare YouTube ID or a full URL
+ * (watch?v=, youtu.be/, /embed/, /shorts/) and returns just the ID.
+ */
+function extractYoutubeId(value?: string): string | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (/^[\w-]{11}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/,
+  );
+  return match ? match[1] : undefined;
+}
+
 export function VideoTestimonials() {
   const { videoTestimonials } = siteConfig;
   const trackRef = useRef<HTMLDivElement>(null);
@@ -80,81 +94,56 @@ export function VideoTestimonials() {
         >
           {videoTestimonials.items.map((item) => {
             const isPlaying = Boolean(activeVideoIds[item.id]);
+            const youtubeId = extractYoutubeId(item.youtubeId);
+            const canPlay = Boolean(youtubeId || item.videoSrc);
 
             return (
-              <article key={item.id} className="video-card reveal">
+              <article key={item.id} className="video-card">
                 <div className="video-frame">
-                  {item.youtubeId ? (
-                    isPlaying ? (
-                      <iframe
-                        src={`https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0`}
-                        title={`${item.heading} wedding film`}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        className="video-thumb-btn"
-                        aria-label={`Play ${item.heading}`}
-                        onClick={() =>
-                          setActiveVideoIds((prev) => ({ ...prev, [item.id]: true }))
-                        }
-                      >
-                        <img
-                          src={item.thumbnailImage}
-                          alt={item.thumbnailAlt}
-                          loading="lazy"
-                        />
-                        <span className="video-play-pill" aria-hidden="true">
-                          <Play size={22} fill="currentColor" />
-                        </span>
-                      </button>
-                    )
-                  ) : item.videoSrc ? (
-                    <>
-                      <video
-                        key={item.videoSrc}
-                        src={item.videoSrc}
-                        poster={item.thumbnailImage}
-                        controls
-                        playsInline
-                        preload="auto"
-                        onPlay={() =>
-                          setActiveVideoIds((prev) => ({ ...prev, [item.id]: true }))
-                        }
-                        onPause={() =>
-                          setActiveVideoIds((prev) => ({ ...prev, [item.id]: false }))
-                        }
-                      />
-                      {!isPlaying && (
-                        <button
-                          type="button"
-                          className="video-mobile-play"
-                          aria-label={`Play ${item.heading}`}
-                          onClick={(event) => {
-                            const video = event.currentTarget.parentElement?.querySelector<HTMLVideoElement>('video');
-                            if (video) {
-                              void video.play();
-                              setActiveVideoIds((prev) => ({ ...prev, [item.id]: true }));
-                            }
-                          }}
-                        >
-                          <Play size={30} fill="currentColor" />
-                        </button>
-                      )}
-                    </>
+                  {youtubeId && isPlaying ? (
+                    <iframe
+                      src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`}
+                      title={`${item.heading} wedding film`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  ) : item.videoSrc && isPlaying ? (
+                    <video
+                      src={item.videoSrc}
+                      poster={item.thumbnailImage}
+                      controls
+                      autoPlay
+                      muted
+                      playsInline
+                      preload="metadata"
+                    />
                   ) : (
                     <button
                       type="button"
                       className="video-thumb-btn"
-                      aria-label={`${item.heading} video preview`}
+                      aria-label={
+                        canPlay
+                          ? `Play ${item.heading}`
+                          : `${item.heading} video preview`
+                      }
+                      onClick={() => {
+                        if (canPlay) {
+                          setActiveVideoIds((prev) => ({
+                            ...prev,
+                            [item.id]: true,
+                          }));
+                        }
+                      }}
                     >
                       <img
                         src={item.thumbnailImage}
                         alt={item.thumbnailAlt}
                         loading="lazy"
                       />
+                      <span className="video-play-pill" aria-hidden="true">
+                        <Play size={22} fill="currentColor" />
+                      </span>
                     </button>
                   )}
                 </div>
