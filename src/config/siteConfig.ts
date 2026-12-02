@@ -497,12 +497,6 @@ export const siteConfig = {
         alt: 'Bridal outfit on Instagram',
         href: 'https://www.instagram.com/the.weddingaffairs_/',
       },
-      {
-        id: 'ig-6',
-        image: '/images/New/Weeding photo designs _20261125_164545_0000.png',
-        alt: 'Wedding photography design on Instagram',
-        href: 'https://www.instagram.com/the.weddingaffairs_/',
-      },
     ] as InstagramPost[],
   },
 
