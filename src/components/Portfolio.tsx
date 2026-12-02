@@ -13,6 +13,8 @@ export function Portfolio({ onOpenLightbox }: PortfolioProps) {
   const { portfolio } = siteConfig;
   const [activeCategory, setActiveCategory] =
     useState<PortfolioCategory>('wedding');
+  const [weddingPage, setWeddingPage] = useState(1);
+  const weddingPageSize = 9;
 
   const visiblePhotos = portfolio.collections
     .filter((item) => item.category === activeCategory)
@@ -22,6 +24,12 @@ export function Portfolio({ onOpenLightbox }: PortfolioProps) {
         key: `${collection.id}-${photo.src}`,
       })),
     );
+  const pageCount = Math.ceil(visiblePhotos.length / weddingPageSize);
+  const pageOffset = (weddingPage - 1) * weddingPageSize;
+  const pagePhotos =
+    activeCategory === 'wedding'
+      ? visiblePhotos.slice(pageOffset, pageOffset + weddingPageSize)
+      : visiblePhotos;
 
   return (
     <section className="section section-dark" id="portfolio">
@@ -49,7 +57,10 @@ export function Portfolio({ onOpenLightbox }: PortfolioProps) {
                 role="tab"
                 aria-selected={isActive}
                 className={`portfolio-tab${isActive ? ' active' : ''}`}
-                onClick={() => setActiveCategory(tab.id)}
+                onClick={() => {
+                  setActiveCategory(tab.id);
+                  setWeddingPage(1);
+                }}
               >
                 {tab.label}
               </button>
@@ -62,14 +73,17 @@ export function Portfolio({ onOpenLightbox }: PortfolioProps) {
           role="tabpanel"
           className="portfolio-grid"
         >
-          {visiblePhotos.map((photo, index) => (
+          {pagePhotos.map((photo, index) => (
             <button
               key={photo.key}
               type="button"
               className="portfolio-item"
               onClick={() => {
                 const photos = visiblePhotos.map(({ key, ...item }) => item);
-                onOpenLightbox(photos, index);
+                onOpenLightbox(
+                  photos,
+                  activeCategory === 'wedding' ? pageOffset + index : index,
+                );
               }}
               aria-label={`Open ${photo.alt} in fullscreen`}
             >
@@ -84,6 +98,30 @@ export function Portfolio({ onOpenLightbox }: PortfolioProps) {
             </button>
           ))}
         </div>
+
+        {activeCategory === 'wedding' && pageCount > 1 && (
+          <nav className="portfolio-pagination" aria-label="Wedding gallery pages">
+            <button
+              type="button"
+              className="portfolio-page-button"
+              onClick={() => setWeddingPage((page) => page - 1)}
+              disabled={weddingPage === 1}
+            >
+              Previous
+            </button>
+            <span aria-live="polite">
+              Page {weddingPage} of {pageCount}
+            </span>
+            <button
+              type="button"
+              className="portfolio-page-button"
+              onClick={() => setWeddingPage((page) => page + 1)}
+              disabled={weddingPage === pageCount}
+            >
+              Next
+            </button>
+          </nav>
+        )}
 
         <div className="portfolio-cta reveal">
           <a href={portfolio.bottomCta.href} className="btn">
